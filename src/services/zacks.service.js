@@ -1,30 +1,8 @@
-import { execFile } from "node:child_process";
 import * as cheerio from "cheerio";
 
 const BASE_URL = "https://www.zacks.com/stock/quote/";
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
-
-/**
- * Download page HTML via the `curl` binary. Zacks sits behind Imperva
- * bot protection that blocks Node's TLS stack, while curl's TLS
- * fingerprint is accepted — hence this instead of axios/fetch.
- */
-const downloadPage = (url) =>
-  new Promise((resolve, reject) => {
-    execFile(
-      "curl",
-      ["-sL", "--max-time", "20", "-A", USER_AGENT, url],
-      { maxBuffer: 10 * 1024 * 1024 },
-      (err, stdout) => {
-        if (err) {
-          reject(new Error(`Failed to fetch ${url}: ${err.message}`));
-        } else {
-          resolve(stdout);
-        }
-      }
-    );
-  });
 
 /**
  * Fetch the Zacks rank + style scores for a ticker, live from zacks.com.
@@ -37,7 +15,13 @@ const downloadPage = (url) =>
  */
 export const fetchZacksQuote = async (ticker) => {
   const url = `${BASE_URL}${encodeURIComponent(ticker)}/dashboard`;
-  const html = await downloadPage(url);
+
+  // Node 20+ exposes a global fetch, so no external HTTP client or shell-out
+  // to curl is needed — this keeps the service deployable anywhere.
+  const response = await fetch(url, {
+    headers: { "User-Agent": USER_AGENT },
+  });
+  const html = await response.text();
   const $ = cheerio.load(html);
 
   const rankText = $("div.zr_rankbox")

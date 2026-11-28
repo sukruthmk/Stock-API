@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: stock-api
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node src/server.js
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "1234"
+    healthCheckPath: /health
+    autoDeploy: true
