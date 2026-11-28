@@ -1,11 +1,12 @@
 {
-  "name": "stock",
-  "version": "1.0.0",
+  "name": "stock-api",
+  "version": "2.0.0",
   "description": "A simple stock web scraper to pull data from Zacks",
-  "main": "index.js",
+  "type": "module",
+  "main": "src/server.js",
   "scripts": {
-    "start": "node index.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
   },
   "repository": {
     "type": "git",
@@ -13,22 +14,19 @@
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
     "url": "https://github.com/sukruthmk/Stock-API/issues"
   },
   "homepage": "https://github.com/sukruthmk/Stock-API#readme",
-  "dependencies": {
-    "axios": "^0.19.2",
-    "body-parser": "^1.19.0",
-    "cheerio": "^1.0.0-rc.3",
-    "cors": "^2.8.5",
-    "express": "^4.17.1",
-    "helmet": "^3.23.3",
-    "mongoose": "^5.9.25",
-    "morgan": "^1.10.0"
+  "engines": {
+    "node": ">=20"
   },
-  "devDependencies": {
-    "nodemon": "^2.0.4"
+  "dependencies": {
+    "cheerio": "^1.1.2",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0",
+    "morgan": "^1.10.1"
   }
 }
