@@ -4,20 +4,20 @@ const BASE_URL = "https://www.zacks.com/stock/quote/";
 const USER_AGENT =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36";
 
-/**
- * Fetch the Zacks rank + style scores for a ticker, live from zacks.com.
- * Returns { ticker, rank, value, growth, momentum, vgm } or null when the
- * page has no usable data (e.g. unknown ticker).
- *
- * Note: the page also contains a static A/A/A/A *example* table inside a
- * hidden tooltip — the real scores live in the `p.rank_view` paragraph,
- * so the selectors below deliberately target only that element.
- */
+// In-memory TTL cache so repeat ticker requests skip the upstream scrape.
+// Free-tier instances spin down after ~15 min idle, so a short TTL keeps us
+// fast without adding any paid infrastructure.
+const CACHE_TTL_MS = 60_000;
+const cache = new Map();
+
 export const fetchZacksQuote = async (ticker) => {
+  const cached = cache.get(ticker);
+  if (cached && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.data;
+  }
+
   const url = `${BASE_URL}${encodeURIComponent(ticker)}/dashboard`;
 
-  // Node 20+ exposes a global fetch, so no external HTTP client or shell-out
-  // to curl is needed — this keeps the service deployable anywhere.
   const response = await fetch(url, {
     headers: { "User-Agent": USER_AGENT },
   });
@@ -42,5 +42,7 @@ export const fetchZacksQuote = async (ticker) => {
     return null;
   }
 
-  return { ticker, rank, value, growth, momentum, vgm };
+  const data = { ticker, rank, value, growth, momentum, vgm };
+  cache.set(ticker, { data, fetchedAt: Date.now() });
+  return data;
 };
